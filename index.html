@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MacroChat | Fitness & Nutrition Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="enhancements.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow">Fitness + Nutrition Command Center</p>
+        <h1>Track what you eat. Build momentum that actually lasts.</h1>
+        <p class="hero__text">
+          MacroChat brings meals, workouts, weight trends, meal prep, and favorites into one place
+          so you can make better decisions without bouncing between apps.
+        </p>
+        <div class="hero__chips">
+          <span>Food logging</span>
+          <span>Workout + weight tracking</span>
+          <span>Meal prep planning</span>
+        </div>
+      </div>
+      <section class="hero__panel glass-card">
+        <div class="hero__panel-header">
+          <p>Today at a glance</p>
+          <label class="date-picker">
+            <span>Date</span>
+            <input id="selected-date" type="date">
+          </label>
+        </div>
+        <div class="hero__metrics" id="top-metrics"></div>
+      </section>
+    </header>
+
+    <main class="dashboard">
+      <nav class="tab-bar glass-card" aria-label="Tracker sections">
+        <button class="tab-button is-active" type="button" data-tab="dashboard">Dashboard</button>
+        <button class="tab-button" type="button" data-tab="targets">Targets</button>
+        <button class="tab-button" type="button" data-tab="performance">Performance</button>
+        <button class="tab-button" type="button" data-tab="momentum">Momentum</button>
+        <button class="tab-button" type="button" data-tab="planner">Planner</button>
+        <button class="tab-button" type="button" data-tab="history">History</button>
+      </nav>
+
+      <section class="tab-panel is-active" data-panel="dashboard">
+        <section class="dashboard__split dashboard__split--feature">
+          <section class="glass-card section">
+            <div class="section__heading">
+              <div>
+                <p class="section__eyebrow">AI Meal Coach</p>
+                <h2>Lead with AI and let it build your meals faster</h2>
+              </div>
+              <p class="section__hint">Describe what you want to eat, get estimated macros instantly, then push the result straight into your log or favorites.</p>
+            </div>
+
+            <form id="ai-form" class="ai-form">
+              <label class="ai-form__textarea">
+                Meal description
+                <textarea id="ai-meal-input" rows="5" placeholder="Example: grilled chicken burrito bowl with white rice, black beans, cheese, salsa, guacamole"></textarea>
+              </label>
+              <div class="ai-form__actions">
+                <button class="button button--primary" type="submit">Estimate meal</button>
+                <button id="ai-add-to-log" class="button button--ghost" type="button">Use estimate in log</button>
+                <button id="ai-save-favorite" class="button button--ghost" type="button">Save estimate as favorite</button>
+              </div>
+            </form>
+
+            <div id="ai-result" class="ai-result"></div>
+          </section>
+
+          <section class="glass-card section">
+            <div class="section__heading">
+              <div>
+                <p class="section__eyebrow">Daily Intake</p>
+                <h2>Log meals, snacks, and drinks</h2>
+              </div>
+              <p class="section__hint">Add your food first, then save anything repeatable as a favorite for faster logging later.</p>
+            </div>
+
+            <form id="meal-form" class="meal-grid">
+              <label>
+                Item name
+                <input id="meal-name" type="text" placeholder="Chicken burrito bowl" required>
+              </label>
+              <label>
+                Meal type
+                <select id="meal-type">
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Dinner">Dinner</option>
+                  <option value="Snack">Snack</option>
+                  <option value="Drink">Drink</option>
+                </select>
+              </label>
+              <label>
+                Calories
+                <input id="meal-calories" type="number" min="0" step="1" placeholder="550" required>
+              </label>
+              <label>
+                Protein (g)
+                <input id="meal-protein" type="number" min="0" step="1" placeholder="42">
+              </label>
+              <label>
+                Carbs (g)
+                <input id="meal-carbs" type="number" min="0" step="1" placeholder="48">
+              </label>
+              <label>
+                Fats (g)
+                <input id="meal-fats" type="number" min="0" step="1" placeholder="18">
+              </label>
+              <label>
+                Water (oz)
+                <input id="meal-water" type="number" min="0" step="1" placeholder="12">
+              </label>
+              <label class="meal-grid__wide">
+                Ingredients
+                <input id="meal-ingredients" type="text" placeholder="Chicken, white rice, black beans, salsa, guacamole">
+              </label>
+              <label class="meal-grid__wide">
+                Notes
+                <input id="meal-notes" type="text" placeholder="Post-workout meal">
+              </label>
+              <div class="form-actions">
+                <button class="button button--accent" type="submit">Add entry</button>
+                <button id="save-favorite-from-form" class="button button--ghost" type="button">Save as favorite</button>
+              </div>
+            </form>
+          </section>
+        </section>
+
+        <section class="glass-card section">
+          <div class="section__heading">
+            <div>
+              <p class="section__eyebrow">Quick Favorites</p>
+              <h2>Reuse your go-to meals in one click</h2>
+            </div>
+            <p class="section__hint">Favorites make your daily logging much faster and also feed your meal prep planner.</p>
+          </div>
+          <div id="favorite-quick-list" class="favorites-grid"></div>
+        </section>
+
+        <section class="dashboard__split">
+          <section class="glass-card section">
+            <div class="section__heading">
+              <div>
+                <p class="section__eyebrow">Live Graphics</p>
+                <h2>See progress move while you log</h2>
+              </div>
+              <p class="section__hint">These visuals update immediately from meals, workouts, and weight entries.</p>
+            </div>
+            <div id="macro-rings" class="rings-grid"></div>
+            <div id="dashboard-trends" class="mini-chart-grid"></div>
+          </section>
+
+          <section class="glass-card section">
+            <div class="section__heading">
+              <div>
+                <p class="section__eyebrow">Progress</p>
+                <h2>See how today stacks up</h2>
+              </div>
+              <p class="section__hint">The coaching below now looks at workouts and protein timing, not just total calories.</p>
+            </div>
+            <div class="progress-stack" id="progress-stack"></div>
+            <div class="insight-box" id="daily-insight"></div>
+          </section>
+
+          <section class="glass-card section">
+            <div class="section__heading">
+              <div>
+                <p class="section__eyebrow">Training Sync</p>
+                <h2>Today’s body metrics</h2>
+              </div>
+            </div>
+            <div id="today-snapshot" class="snapshot-grid"></div>
+          </section>
+        </section>
+
+        <section class="glass-card section">
+          <div class="section__heading">
+            <div>
+              <p class="section__eyebrow">Food Log</p>
+              <h2>Your entries for the selected day</h2>
+            </div>
+            <button id="clear-day" class="button button--ghost" type="button">Clear selected day</button>
+          </div>
+          <div id="meal-list" class="meal-list"></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" data-panel="targets">
+        <section class="glass-card section">
+          <div class="section__heading">
+            <div>
+              <p class="section__eyebrow">Your Targets</p>
+              <h2>Set your daily nutrition goals</h2>
+            </div>
+            <p class="section__hint">These targets drive your dashboard, consistency score, protein reminders, and month momentum view.</p>
+          </div>
+
+          <form id="goals-form" class="goals-grid">
+            <label>
+              Goal focus
+              <select id="goal-focus">
+                <option value="Fat loss">Fat loss</option>
+                <option value="Recomp">Recomp</option>
+                <option value="Muscle gain">Muscle gain</option>
+                <option value="Performance">Performance</option>
+              </select>
+            </label>
+            <label>
+              Calories
+              <input id="goal-calories" type="number" min="0" step="1" placeholder="2200">
+            </label>
+            <label>
+              Protein (g)
+              <input id="goal-protein" type="number" min="0" step="1" placeholder="180">
+            </label>
+            <label>
+              Carbs (g)
+              <input id="goal-carbs" type="number" min="0" step="1" placeholder="220">
+            </label>
+            <label>
+              Fats (g)
+              <input id="goal-fats" type="number" min="0" step="1" placeholder="70">
+            </label>
+            <label>
+              Water (oz)
+              <input id="goal-water" type="number" min="0" step="1" placeholder="100">
+            </label>
+            <button class="button button--primary" type="submit">Save goals</button>
+          </form>
+          </section>
+        </section>
+
+      <section class="tab-panel" data-panel="performance">
+        <section class="dashboard__split">
+          <section class="glass-card section">
+            <div class="section__heading">
+              <div>
+                <p class="section__eyebrow">Weight Tracker</p>
+                <h2>Log scale weight and watch the weekly average</h2>
+              </div>
+            </div>
+            <form id="weight-form" class="compact-form">
+              <label>
+                Weight (lb)
+                <input id="weight-value" type="number" min="0" step="0.1" placeholder="182.4">
+              </label>
+              <button class="button button--primary" type="submit">Log weight</button>
+            </form>
+            <div id="weight-summary" class="mini-summary"></div>
+            <div id="weight-log" class="stack-list"></div>
+          </section>
+
+          <section class="glass-card section">
+            <div class="section__heading">
+              <div>
+                <p class="section__eyebrow">Workout Log</p>
+                <h2>Track training days and effort</h2>
+              </div>
+            </div>
+            <form id="workout-form" class="compact-form compact-form--wide">
+              <label>
+                Workout
+                <input id="workout-type" type="text" placeholder="Lower body strength">
+              </label>
+              <label>
+                Duration (min)
+                <input id="workout-duration" type="number" min="0" step="1" placeholder="60">
+              </label>
+              <label>
+                Intensity
+                <select id="workout-intensity">
+                  <option value="Easy">Easy</option>
+                  <option value="Moderate">Moderate</option>
+                  <option value="Hard">Hard</option>
+                </select>
+              </label>
+              <label class="compact-form__wide">
+                Notes
+                <input id="workout-notes" type="text" placeholder="Heavy squats, RDLs, and sled pushes">
+              </label>
+              <button class="button button--accent" type="submit">Log workout</button>
+            </form>
+            <div id="workout-log" class="stack-list"></div>
+          </section>
+        </section>
+
+        <section class="dashboard__split">
+          <section class="glass-card section">
+            <div class="section__heading">
+              <div>
+                <p class="section__eyebrow">Nutrition Trends</p>
+                <h2>Calories and protein over time</h2>
+              </div>
+            </div>
+            <div id="calorie-chart" class="chart-card"></div>
+            <div id="protein-chart" class="chart-card"></div>
+          </section>
+
+          <section class="glass-card section">
+            <div class="section__heading">
+              <div>
+                <p class="section__eyebrow">Bodyweight Trend</p>
+                <h2>Scale trend over the last 14 entries</h2>
+              </div>
+            </div>
+            <div id="weight-chart" class="chart-card"></div>
+          </section>
+        </section>
+      </section>
+
+      <section class="tab-panel" data-panel="momentum">
+        <section class="glass-card section">
+          <div class="section__heading">
+            <div>
+              <p class="section__eyebrow">Momentum</p>
+              <h2>Your month at a glance</h2>
+            </div>
+            <div class="calendar-toolbar">
+              <button id="calendar-prev" class="button button--ghost" type="button">Previous</button>
+              <strong id="calendar-title" class="calendar-title"></strong>
+              <button id="calendar-next" class="button button--ghost" type="button">Next</button>
+            </div>
+          </div>
+          <div class="calendar-legend">
+            <span><i class="calendar-legend__dot calendar-legend__dot--none"></i>No entries</span>
+            <span><i class="calendar-legend__dot calendar-legend__dot--light"></i>Some logging</span>
+            <span><i class="calendar-legend__dot calendar-legend__dot--strong"></i>Strong day</span>
+            <span><i class="calendar-legend__dot calendar-legend__dot--training"></i>Workout logged</span>
+          </div>
+          <div class="calendar-weekdays" id="calendar-weekdays"></div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" data-panel="planner">
+        <section class="dashboard__split">
+          <section class="glass-card section">
+            <div class="section__heading">
+              <div>
+                <p class="section__eyebrow">Saved Meals</p>
+                <h2>Your reusable favorites</h2>
+              </div>
+              <p class="section__hint">Build these from normal entries or AI estimates, then use them for one-click logging and prep planning.</p>
+            </div>
+            <div id="favorite-library" class="favorites-grid"></div>
+          </section>
+
+          <section class="glass-card section">
+            <div class="section__heading">
+              <div>
+                <p class="section__eyebrow">Meal Prep Planner</p>
+                <h2>Plan servings and auto-build a grocery list</h2>
+              </div>
+            </div>
+            <form id="plan-form" class="compact-form compact-form--wide">
+              <label>
+                Favorite meal
+                <select id="plan-favorite"></select>
+              </label>
+              <label>
+                Servings
+                <input id="plan-servings" type="number" min="1" step="1" value="1">
+              </label>
+              <label>
+                Prep date
+                <input id="plan-date" type="date">
+              </label>
+              <button class="button button--primary" type="submit">Add to plan</button>
+            </form>
+            <div id="plan-list" class="stack-list"></div>
+          </section>
+        </section>
+
+        <section class="glass-card section">
+          <div class="section__heading">
+            <div>
+              <p class="section__eyebrow">Grocery List</p>
+              <h2>Aggregated from your planned meals</h2>
+            </div>
+            <p class="section__hint">Ingredient counts scale with servings when your favorites include ingredient lists.</p>
+          </div>
+          <div id="grocery-list" class="grocery-list"></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" data-panel="history">
+        <section class="glass-card section">
+          <div class="section__heading">
+            <div>
+              <p class="section__eyebrow">History</p>
+              <h2>Review previous days across meals, workouts, and weight</h2>
+            </div>
+            <p class="section__hint">Click any day to jump back to it and keep editing.</p>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <template id="metric-card-template">
+    <article class="metric-card">
+      <p class="metric-card__label"></p>
+      <strong class="metric-card__value"></strong>
+      <span class="metric-card__detail"></span>
+    </article>
+  </template>
+
+  <template id="progress-item-template">
+    <article class="progress-item">
+      <div class="progress-item__row">
+        <div>
+          <p class="progress-item__label"></p>
+          <span class="progress-item__detail"></span>
+        </div>
+        <strong class="progress-item__value"></strong>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-bar__fill"></div>
+      </div>
+    </article>
+  </template>
+
+  <script src="script.js"></script>
+  <script src="enhancements.js"></script>
+</body>
+</html>
